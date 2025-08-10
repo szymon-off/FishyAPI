@@ -4,6 +4,15 @@ import org.simpleyaml.configuration.file.YamlConfiguration
 import java.io.File
 import java.nio.file.Path
 
+/**
+ * A class representing a YAML file with utility methods for loading, saving, and modifying its contents.
+ *
+ * @property fileName The name of the YAML file.
+ * @property file The `File` object representing the YAML file on the filesystem.
+ * @constructor Creates a `FishyYamlFile` instance and ensures the file exists. If it does not exist, it is created.
+ * @param fileName The name of the YAML file.
+ * @param path The path where the YAML file is located.
+ */
 @Suppress("unused")
 class FishyYamlFile(val fileName: String, path: Path) : YamlConfiguration(), FishyFile {
 
