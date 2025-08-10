@@ -56,12 +56,69 @@ jobs:
           REPOSITORY_USERNAME: ${{ secrets.REPOSITORY_USERNAME }}
           REPOSITORY_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
 
-      - name: Create GitHub Release (only for tags)
-        if: env.release == 'true'
+      - name: Generate Release Body
+        id: release_body
+        run: |
+          DESCRIPTION=""
+          if [[ "$release" == "true" ]]; then
+            DESCRIPTION+="## Release $VERSION\n\n"
+          else
+            DESCRIPTION+="## Snapshot Build $VERSION (Pre-release)\n\n"
+          fi
+
+          DESCRIPTION+="### How to use in your build system:\n\n"
+          DESCRIPTION+="**Gradle (Kotlin DSL):**\n```
+kotlin
+repositories {
+    maven { url = uri(\"https://repo.jadanaryby.pl/repository/fishy-releases/\") }
+    maven { url = uri(\"https://repo.jadanaryby.pl/repository/fishy-snapshots/\") }
+}
+dependencies {
+    implementation(\"off.szymon.fishy.api:FishyAPI:$VERSION\")
+}
+```\n\n"
+
+          DESCRIPTION+="**Gradle (Groovy DSL):**\n```
+groovy
+repositories {
+    maven { url 'https://repo.jadanaryby.pl/repository/fishy-releases/' }
+    maven { url 'https://repo.jadanaryby.pl/repository/fishy-snapshots/' }
+}
+dependencies {
+    implementation 'off.szymon.fishy.api:FishyAPI:$VERSION'
+}
+```\n\n"
+
+          DESCRIPTION+="**Maven:**\n```
+<repositories>
+    <repository>
+        <id>fishy-releases</id>
+        <url>https://repo.jadanaryby.pl/repository/fishy-releases/</url>
+    </repository>
+    <repository>
+        <id>fishy-snapshots</id>
+        <url>https://repo.jadanaryby.pl/repository/fishy-snapshots/</url>
+    </repository>
+</repositories>
+
+<dependency>
+    <groupId>off.szymon.fishy.api</groupId>
+    <artifactId>FishyAPI</artifactId>
+    <version>$VERSION</version>
+</dependency>
+```\n"
+
+          echo "body<<EOF" >> $GITHUB_ENV
+          echo "$DESCRIPTION" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: Create GitHub Release (for tags and snapshots)
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name || env.VERSION }}
+          name: Release ${{ env.VERSION }}
+          body: ${{ env.body }}
+          prerelease: ${{ env.release != 'true' }}
           files: target/*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
