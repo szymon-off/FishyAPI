@@ -32,6 +32,7 @@ jobs:
             VERSION="${GITHUB_REF_NAME#v}"
             echo "release=true" >> $GITHUB_ENV
             echo "VERSION=$VERSION" >> $GITHUB_ENV
+            echo "TAG_NAME=${GITHUB_REF_NAME}" >> $GITHUB_ENV
           else
             LAST_TAG=$(git describe --tags --abbrev=0 --match "v*" || echo "v0.0.0")
             LAST_VERSION="${LAST_TAG#v}"
@@ -39,6 +40,7 @@ jobs:
             VERSION="${LAST_VERSION}+${SHORT_SHA}-SNAPSHOT"
             echo "release=false" >> $GITHUB_ENV
             echo "VERSION=$VERSION" >> $GITHUB_ENV
+            echo "TAG_NAME=snapshot-${VERSION}" >> $GITHUB_ENV
           fi
           echo "Version set to $VERSION"
 
@@ -67,7 +69,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: ${{ github.ref_name || github.sha }}
+          tag_name: ${{ env.TAG_NAME }}
+          target_commitish: ${{ github.sha }}
           name: ${{ env.release == 'true' && format('Release {0}', env.VERSION) || format('Snapshot {0}', env.VERSION) }}
           body_path: release_notes.md
           prerelease: ${{ env.release != 'true' }}
