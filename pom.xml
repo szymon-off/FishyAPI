@@ -59,19 +59,21 @@
                 </configuration>
             </plugin>
             <!-- Generate Javadocs JAR -->
+            <!-- maven-javadoc-plugin is only for java (not kotlin) -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.7.0</version>
+                <groupId>org.jetbrains.dokka</groupId>
+                <artifactId>dokka-maven-plugin</artifactId>
+                <version>1.9.20</version>
                 <executions>
                     <execution>
-                        <id>attach-javadocs</id>
+                        <phase>prepare-package</phase>
                         <goals>
-                            <goal>jar</goal>
+                            <goal>javadocJar</goal>
                         </goals>
                     </execution>
                 </executions>
             </plugin>
+
 
             <!-- Generate Sources JAR -->
             <plugin>
