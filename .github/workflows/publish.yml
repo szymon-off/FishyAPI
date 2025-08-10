@@ -30,15 +30,19 @@ jobs:
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
+            RELEASE_TAG="${GITHUB_REF_NAME}"
             echo "release=true" >> $GITHUB_ENV
             echo "VERSION=$VERSION" >> $GITHUB_ENV
+            echo "RELEASE_TAG=$RELEASE_TAG" >> $GITHUB_ENV
           else
             LAST_TAG=$(git describe --tags --abbrev=0 --match "v*" || echo "v0.0.0")
             LAST_VERSION="${LAST_TAG#v}"
             SHORT_SHA=$(git rev-parse --short HEAD)
             VERSION="${LAST_VERSION}+${SHORT_SHA}-SNAPSHOT"
+            RELEASE_TAG="$VERSION"
             echo "release=false" >> $GITHUB_ENV
             echo "VERSION=$VERSION" >> $GITHUB_ENV
+            echo "RELEASE_TAG=$RELEASE_TAG" >> $GITHUB_ENV
           fi
           echo "Version set to $VERSION"
 
@@ -59,27 +63,32 @@ jobs:
       - name: Generate Release Body
         id: release_body
         run: |
-          DESCRIPTION=""
           if [[ "$release" == "true" ]]; then
-            DESCRIPTION+="## Release $VERSION\n\n"
+            HEADLINE="Release $VERSION"
+            PRERELEASE=false
           else
-            DESCRIPTION+="## Snapshot Build $VERSION (Pre-release)\n\n"
+            HEADLINE="Snapshot Build $VERSION (Pre-release)"
+            PRERELEASE=true
           fi
 
-          DESCRIPTION+="### How to use in your build system:\n\n"
-          DESCRIPTION+="**Gradle (Kotlin DSL):**\n```
-kotlin
+          cat > release_body.md <<EOF
+## $HEADLINE
+
+### How to use in your build system:
+
+**Gradle (Kotlin DSL):**
+```kotlin
 repositories {
-    maven { url = uri(\"https://repo.jadanaryby.pl/repository/fishy-releases/\") }
-    maven { url = uri(\"https://repo.jadanaryby.pl/repository/fishy-snapshots/\") }
+    maven { url = uri("https://repo.jadanaryby.pl/repository/fishy-releases/") }
+    maven { url = uri("https://repo.jadanaryby.pl/repository/fishy-snapshots/") }
 }
 dependencies {
-    implementation(\"off.szymon.fishy.api:FishyAPI:$VERSION\")
+    implementation("off.szymon.fishy.api:FishyAPI:$VERSION")
 }
-```\n\n"
+```
 
-          DESCRIPTION+="**Gradle (Groovy DSL):**\n```
-groovy
+**Gradle (Groovy DSL):**
+```groovy
 repositories {
     maven { url 'https://repo.jadanaryby.pl/repository/fishy-releases/' }
     maven { url 'https://repo.jadanaryby.pl/repository/fishy-snapshots/' }
@@ -87,9 +96,10 @@ repositories {
 dependencies {
     implementation 'off.szymon.fishy.api:FishyAPI:$VERSION'
 }
-```\n\n"
+```
 
-          DESCRIPTION+="**Maven:**\n```
+**Maven:**
+```xml
 <repositories>
     <repository>
         <id>fishy-releases</id>
@@ -106,19 +116,22 @@ dependencies {
     <artifactId>FishyAPI</artifactId>
     <version>$VERSION</version>
 </dependency>
-```\n"
+```
+EOF
 
-          echo "body<<EOF" >> $GITHUB_ENV
-          echo "$DESCRIPTION" >> $GITHUB_ENV
+          echo "RELEASE_BODY<<EOF" >> $GITHUB_ENV
+          cat release_body.md >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
+          echo "PRERELEASE=$PRERELEASE" >> $GITHUB_ENV
 
-      - name: Create GitHub Release (for tags and snapshots)
+      - name: Create GitHub Release (tags and snapshots)
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: ${{ github.ref_name || env.VERSION }}
+          tag_name: ${{ env.RELEASE_TAG }}
           name: Release ${{ env.VERSION }}
-          body: ${{ env.body }}
-          prerelease: ${{ env.release != 'true' }}
-          files: target/*.jar
+          body: ${{ env.RELEASE_BODY }}
+          prerelease: ${{ env.PRERELEASE }}
+          files: |
+            target/*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
