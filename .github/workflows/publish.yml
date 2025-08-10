@@ -1,0 +1,67 @@
+name: Publish to JadaNaRyby Repo
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # needed for git describe
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          server-id: nexus
+          server-username: REPOSITORY_USERNAME
+          server-password: REPOSITORY_PASSWORD
+
+      - name: Determine version
+        id: vars
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            echo "release=true" >> $GITHUB_ENV
+            echo "VERSION=$VERSION" >> $GITHUB_ENV
+          else
+            LAST_TAG=$(git describe --tags --abbrev=0 --match "v*" || echo "v0.0.0")
+            LAST_VERSION="${LAST_TAG#v}"
+            SHORT_SHA=$(git rev-parse --short HEAD)
+            VERSION="${LAST_VERSION}+${SHORT_SHA}-SNAPSHOT"
+            echo "release=false" >> $GITHUB_ENV
+            echo "VERSION=$VERSION" >> $GITHUB_ENV
+          fi
+          echo "Version set to $VERSION"
+
+      - name: Build & Deploy to Nexus
+        run: |
+          if [[ "$release" == "true" ]]; then
+            mvn -B clean deploy -Drevision=${VERSION} -DskipTests
+          else
+            mvn -B clean deploy \
+              -Drevision=${VERSION} \
+              -DskipTests \
+              -DaltDeploymentRepository=nexus::default::https://repo.jadanaryby.pl/repository/fishy-snapshots/
+          fi
+        env:
+          REPOSITORY_USERNAME: ${{ secrets.REPOSITORY_USERNAME }}
+          REPOSITORY_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
+
+      - name: Create GitHub Release (only for tags)
+        if: env.release == 'true'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          files: target/*.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
