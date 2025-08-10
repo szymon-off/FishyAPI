@@ -56,12 +56,21 @@ jobs:
           REPOSITORY_USERNAME: ${{ secrets.REPOSITORY_USERNAME }}
           REPOSITORY_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
 
-      - name: Create GitHub Release (only for tags)
-        if: env.release == 'true'
+      - name: Prepare Release Notes
+        run: |
+          if [[ "$release" == "true" ]]; then
+            sed "s/{VERSION}/${VERSION}/g" .github/workflows/release_instructions.txt > release_notes.md
+          else
+            sed "s/{VERSION}/${VERSION}/g" .github/workflows/snapshot_instructions.txt > release_notes.md
+          fi
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name || github.sha }}
+          name: ${{ env.release == 'true' && format('Release {0}', env.VERSION) || format('Snapshot {0}', env.VERSION) }}
+          body_path: release_notes.md
+          prerelease: ${{ env.release != 'true' }}
           files: target/*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
