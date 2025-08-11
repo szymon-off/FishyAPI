@@ -11,12 +11,22 @@ import java.nio.file.Path
  * @property file The `File` object representing the YAML file on the filesystem.
  * @constructor Creates a `FishyYamlFile` instance and ensures the file exists. If it does not exist, it is created.
  * @param fileName The name of the YAML file.
- * @param path The path where the YAML file is located.
+ * @param path The path of the directory where the YAML file will be created or loaded from.
  */
 class FishyYamlFile(val fileName: String, path: Path) : YamlConfiguration(), FishyFile {
 
     val file: File = path.resolve(fileName).toFile()
 
+    /**
+     * A class representing a YAML file with utility methods for loading, saving, and modifying its contents.
+     *
+     * @property fileName The name of the YAML file.
+     * @property file The `File` object representing the YAML file on the filesystem.
+     * @constructor Creates a `FishyYamlFile` instance and ensures the file exists. If it does not exist, it is created.
+     * @param fileName The name of the YAML file.
+     * @param path The path of the directory where the YAML file will be created or loaded from.
+     * @param resource (OPTIONAL) The resource path to load the YAML file.
+     */
     constructor(fileName: String, path: Path, resource: String) : this(fileName, path) {
         if (!file.exists()) {
             javaClass.classLoader.getResourceAsStream(resource)?.use { stream ->
