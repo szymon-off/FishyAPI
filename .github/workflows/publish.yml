@@ -10,11 +10,13 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # required for pushing tags & creating releases
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # needed for git describe
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -38,9 +40,12 @@ jobs:
             LAST_VERSION="${LAST_TAG#v}"
             SHORT_SHA=$(git rev-parse --short HEAD)
             VERSION="${LAST_VERSION}+${SHORT_SHA}-SNAPSHOT"
+            SNAPSHOT_TAG="snapshot-${VERSION}"
+            git tag "$SNAPSHOT_TAG"
+            git push origin "$SNAPSHOT_TAG"
             echo "release=false" >> $GITHUB_ENV
             echo "VERSION=$VERSION" >> $GITHUB_ENV
-            echo "TAG_NAME=snapshot-${VERSION}" >> $GITHUB_ENV
+            echo "TAG_NAME=$SNAPSHOT_TAG" >> $GITHUB_ENV
           fi
           echo "Version set to $VERSION"
 
@@ -70,10 +75,9 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ env.TAG_NAME }}
-          target_commitish: ${{ github.sha }}
           name: ${{ env.release == 'true' && format('Release {0}', env.VERSION) || format('Snapshot {0}', env.VERSION) }}
           body_path: release_notes.md
           prerelease: ${{ env.release != 'true' }}
           files: target/*.jar
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
