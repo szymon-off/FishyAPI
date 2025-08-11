@@ -91,9 +91,9 @@ jobs:
           
             # if PREV_TAG is empty, just show commits from root (or limit to recent commits)
             if [[ -z "$PREV_TAG" ]]; then
-              COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" -n 20)
+              COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H): %s" -n 20)
             else
-              COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" ${PREV_TAG}..${CURRENT_TAG})
+              COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H): %s" ${PREV_TAG}..${CURRENT_TAG})
             fi
           
             sed "s/{VERSION}/${VERSION}/g; s#{COMMITS}#${COMMITS}#" .github/workflows/release_instructions.md > release_notes.md
