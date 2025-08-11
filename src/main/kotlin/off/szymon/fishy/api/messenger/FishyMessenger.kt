@@ -7,6 +7,11 @@ import off.szymon.fishy.api.file.FishyYamlFile
 import off.szymon.fishy.api.messenger.parser.EmptyParser
 import off.szymon.fishy.api.messenger.parser.MessageParser
 
+/**
+ * A class for sending messages to audiences with a prefix and a message parser.
+ * @property prefix The prefix to be prepended to messages.
+ * @property parser The parser used to parse messages.
+ */
 open class FishyMessenger(var prefix: Component, var parser: MessageParser = EmptyParser()) {
 
     fun sendMessage(target: Audience, message: Component, prefix: Component = this.prefix) {
