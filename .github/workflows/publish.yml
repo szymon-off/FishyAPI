@@ -64,11 +64,18 @@ jobs:
           REPOSITORY_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
 
       - name: Prepare Release Notes
+        id: prepare_notes
         run: |
           if [[ "$release" == "true" ]]; then
-            sed "s/{VERSION}/${VERSION}/g" .github/workflows/release_instructions.txt > release_notes.md
+            # get commit list between last tag and current tag
+            LAST_TAG=$(git describe --tags --abbrev=0 --match "v*"^ || echo "")
+            COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H) %s" "$LAST_TAG"..${GITHUB_REF_NAME} || true)
+            # replace placeholder
+            sed "s/{VERSION}/${VERSION}/g; s#{COMMITS}#${COMMITS}#" .github/workflows/release_instructions.md > release_notes.md
           else
-            sed "s/{VERSION}/${VERSION}/g" .github/workflows/snapshot_instructions.txt > release_notes.md
+            # get latest commit message
+            COMMIT_MSG=$(git log -1 --pretty=format:"%s")
+            sed "s/{VERSION}/${VERSION}/g; s#{COMMIT_MSG}#${COMMIT_MSG}#" .github/workflows/snapshot_instructions.md > release_notes.md
           fi
 
       - name: Create GitHub Release

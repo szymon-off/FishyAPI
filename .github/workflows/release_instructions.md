@@ -1,5 +1,5 @@
 ## What's changed?
-- {COMMIT_MSG}
+{COMMITS}
 
 ## How to use this FishyAPI release in your project
 
