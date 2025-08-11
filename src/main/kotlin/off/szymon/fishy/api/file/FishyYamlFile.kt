@@ -1,4 +1,4 @@
-package off.szymon.fishy.api.io
+package off.szymon.fishy.api.file
 
 import org.simpleyaml.configuration.file.YamlConfiguration
 import java.io.File

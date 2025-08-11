@@ -1,4 +1,4 @@
-## How to use FishyAPI Snapshot in your project
+## How to use this FishyAPI snapshot in your project
 
 ### Maven
 ```xml

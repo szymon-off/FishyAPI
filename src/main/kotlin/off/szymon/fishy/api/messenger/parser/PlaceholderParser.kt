@@ -1,4 +1,6 @@
-package off.szymon.fishy.api.messenger
+package off.szymon.fishy.api.messenger.parser
+
+import kotlin.collections.iterator
 
 class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
 

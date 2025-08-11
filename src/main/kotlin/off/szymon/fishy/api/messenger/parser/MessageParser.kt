@@ -1,4 +1,4 @@
-package off.szymon.fishy.api.messenger
+package off.szymon.fishy.api.messenger.parser
 
 interface MessageParser {
 

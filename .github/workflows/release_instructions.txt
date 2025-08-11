@@ -1,4 +1,4 @@
-## How to use FishyAPI in your project
+## How to use this FishyAPI release in your project
 
 ### Maven
 ```xml
