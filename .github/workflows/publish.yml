@@ -84,24 +84,22 @@ jobs:
               fi
             done
           
-            # fallback
-            if [[ -z "$PREV_TAG" ]]; then
-              PREV_TAG=""
-            fi
-          
-            # if PREV_TAG is empty, just show commits from root (or limit to recent commits)
             if [[ -z "$PREV_TAG" ]]; then
               COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H): %s" -n 20)
             else
               COMMITS=$(git log --pretty=format:"- [%h](https://github.com/${GITHUB_REPOSITORY}/commit/%H): %s" ${PREV_TAG}..${CURRENT_TAG})
             fi
           
-            sed "s/{VERSION}/${VERSION}/g; s#{COMMITS}#${COMMITS}#" .github/workflows/release_instructions.md > release_notes.md
+            # Escape special characters for sed substitution
+            ESC_COMMITS=$(printf '%s\n' "$COMMITS" | sed -e 's/[\/&]/\\&/g' -e ':a;N;$!ba;s/\n/\\n/g')
+          
+            sed "s/{VERSION}/${VERSION}/g; s|{COMMITS}|${ESC_COMMITS}|g" .github/workflows/release_instructions.md > release_notes.md
           else
             COMMIT_MSG=$(git log -1 --pretty=format:"%s")
-            sed "s/{VERSION}/${VERSION}/g; s#{COMMIT_MSG}#${COMMIT_MSG}#" .github/workflows/snapshot_instructions.md > release_notes.md
+            # Escape commit message for sed as well (in case of special chars)
+            ESC_COMMIT_MSG=$(printf '%s\n' "$COMMIT_MSG" | sed -e 's/[\/&]/\\&/g')
+            sed "s/{VERSION}/${VERSION}/g; s#{COMMIT_MSG}#${ESC_COMMIT_MSG}#" .github/workflows/snapshot_instructions.md > release_notes.md
           fi
-
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
