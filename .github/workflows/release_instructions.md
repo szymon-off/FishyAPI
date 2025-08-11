@@ -1,3 +1,6 @@
+## What's changed?
+- {COMMIT_MSG}
+
 ## How to use this FishyAPI release in your project
 
 ### Maven
