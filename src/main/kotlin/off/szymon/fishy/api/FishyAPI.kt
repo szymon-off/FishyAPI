@@ -1,15 +1,19 @@
 package off.szymon.fishy.api
 
-import net.kyori.adventure.text.Component
-import off.szymon.fishy.api.file.FishyYamlFile
-import off.szymon.fishy.api.messenger.FishyYamlMessenger
-import java.nio.file.Path
-
+/**
+ * FishyAPI is a utility class that provides access to the version of the Fishy API.
+ * It reads the version information from a resource file named "build.properties".
+ */
 class FishyAPI {
-
-    init {
-        val exampleYaml = FishyYamlFile("fishy.yml", Path.of("config"))
-        val exampleMessenger = FishyYamlMessenger(exampleYaml, Component.text("[PREFIX]"))
+    companion object {
+        fun getVersion(): String {
+            val resource = object {}.javaClass.getResource("/build.properties")
+            return resource
+                ?.readText()
+                ?.lineSequence()
+                ?.firstOrNull { it.startsWith("version=") }
+                ?.substringAfter("=")
+                ?: "unknown"
+        }
     }
-
 }
