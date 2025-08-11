@@ -13,7 +13,6 @@ import java.nio.file.Path
  * @param fileName The name of the YAML file.
  * @param path The path where the YAML file is located.
  */
-@Suppress("unused")
 class FishyYamlFile(val fileName: String, path: Path) : YamlConfiguration(), FishyFile {
 
     val file: File = path.resolve(fileName).toFile()

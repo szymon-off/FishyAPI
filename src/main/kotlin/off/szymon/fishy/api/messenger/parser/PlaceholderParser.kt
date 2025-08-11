@@ -1,7 +1,5 @@
 package off.szymon.fishy.api.messenger.parser
 
-import kotlin.collections.iterator
-
 class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
 
     init {
@@ -10,7 +8,7 @@ class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessagePars
         }
     }
 
-    private val placeholders = mutableMapOf<String, String>()
+    val placeholders = mutableMapOf<String, String>()
 
     fun addPlaceholder(key: String, value: String) {
         placeholders[key] = value

@@ -14,8 +14,18 @@ import off.szymon.fishy.api.messenger.parser.MessageParser
  */
 class FishyYamlMessenger(var messagesFile: FishyYamlFile, prefix: Component, parser: MessageParser = EmptyParser()) : FishyMessenger(prefix, parser) {
 
+    /**
+     * Sends a message to the specified audience, retrieving it from a YAML file.
+     *
+     * @param target The audience to send the message to.
+     * @param messagesFile The YAML file containing the messages.
+     * @param path The path in the YAML file to retrieve the message from.
+     * @param prefix The prefix to prepend to the message. Defaults to the class's prefix.
+     * @param parser The parser to use for parsing the message. Defaults to the class's parser.
+     * @param escapeMiniMessage Whether to escape MiniMessage tags in the message. Defaults to `false`.
+     */
     fun sendMessageFromYamlPath(target: Audience, path: String, prefix: Component = this.prefix, parser: MessageParser = this.parser, escapeMiniMessage: Boolean = false) {
-        sendMessageFromYamlPath(target, messagesFile, path, prefix, parser)
+        sendMessageFromYamlPath(target, messagesFile, path, prefix, parser, escapeMiniMessage)
     }
 
 }
