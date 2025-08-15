@@ -12,7 +12,7 @@ import off.szymon.fishy.api.messenger.parser.MessageParser
  * @property prefix The prefix to be prepended to messages.
  * @property parser The parser used to parse messages.
  */
-class FishyYamlMessenger(var messagesFile: FishyYamlFile, prefix: Component, parser: MessageParser = EmptyParser()) : FishyMessenger(prefix, parser) {
+open class FishyYamlMessenger(var messagesFile: FishyYamlFile, prefix: Component, parser: MessageParser = EmptyParser()) : FishyMessenger(prefix, parser) {
 
     /**
      * Sends a message to the specified audience, retrieving it from a YAML file.

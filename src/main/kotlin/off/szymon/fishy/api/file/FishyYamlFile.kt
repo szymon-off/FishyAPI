@@ -13,7 +13,7 @@ import java.nio.file.Path
  * @param fileName The name of the YAML file.
  * @param path The path of the directory where the YAML file will be created or loaded from.
  */
-class FishyYamlFile(val fileName: String, path: Path) : YamlConfiguration(), FishyFile {
+open class FishyYamlFile(val fileName: String, path: Path) : YamlConfiguration(), FishyFile {
 
     val file: File = path.resolve(fileName).toFile()
 
