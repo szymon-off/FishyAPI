@@ -2,7 +2,7 @@ package off.szymon.fishy.api.messenger
 
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import off.szymon.fishy.api.file.FishyYamlFile
+import off.szymon.fishy.api.file.FishySimpleYamlFile
 import off.szymon.fishy.api.messenger.parser.EmptyParser
 import off.szymon.fishy.api.messenger.parser.MessageParser
 
@@ -12,7 +12,7 @@ import off.szymon.fishy.api.messenger.parser.MessageParser
  * @property prefix The prefix to be prepended to messages.
  * @property parser The parser used to parse messages.
  */
-open class FishyYamlMessenger(var messagesFile: FishyYamlFile, prefix: Component, parser: MessageParser = EmptyParser()) : FishyMessenger(prefix, parser) {
+open class FishyYamlMessenger(var messagesFile: FishySimpleYamlFile, prefix: Component, parser: MessageParser = EmptyParser()) : FishyMessenger(prefix, parser) {
 
     /**
      * Sends a message to the specified audience, retrieving it from a YAML file.
