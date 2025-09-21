@@ -1,6 +1,6 @@
 package off.szymon.fishy.api.messenger.parser
 
-class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
+open class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
 
     init {
         for ((key, value) in placeholders) {
