@@ -2,6 +2,8 @@ package off.szymon.fishy.api.messenger.parser
 
 open class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
 
+    constructor(placeholders: Map<String, String>) : this(*placeholders.toList().toTypedArray())
+
     init {
         for ((key, value) in placeholders) {
             addPlaceholder(key, value)
