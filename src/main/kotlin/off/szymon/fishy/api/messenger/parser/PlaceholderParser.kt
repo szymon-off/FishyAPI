@@ -6,13 +6,13 @@ open class PlaceholderParser(vararg placeholders: Pair<String, String>) : Messag
 
     constructor(placeholders: Map<String, String>) : this(*placeholders.toList().toTypedArray())
 
+    val placeholders = mutableMapOf<String, String>()
+
     init {
         for ((key, value) in placeholders) {
             addPlaceholder(key, value)
         }
     }
-
-    val placeholders = mutableMapOf<String, String>()
 
     fun addPlaceholder(key: String, value: String) {
         placeholders[key] = value
