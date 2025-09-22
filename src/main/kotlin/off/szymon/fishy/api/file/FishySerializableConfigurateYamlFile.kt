@@ -23,7 +23,7 @@ import java.nio.file.Path
  * @param header The header comment to be added at the top of the YAML file.
  * @param clazz The class type to which the YAML configuration will be mapped.
  */
-open class FishyConfigurateYamlFile<T : Any>(
+open class FishySerializableConfigurateYamlFile<T : Any>(
     val fileName: String = "config.yml",
     val directory: Path,
     val header: String = "",
