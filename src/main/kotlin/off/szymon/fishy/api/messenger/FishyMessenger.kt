@@ -41,7 +41,7 @@ open class FishyMessenger(var prefix: Component, var parser: MessageParser = Emp
         if (escapeMiniMessage) {
             str = MiniMessage.miniMessage().escapeTags(str)
         }
-        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str)), prefix)
+        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str, target)), prefix)
     }
 
     /**

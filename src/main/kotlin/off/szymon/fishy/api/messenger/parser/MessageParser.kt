@@ -1,5 +1,7 @@
 package off.szymon.fishy.api.messenger.parser
 
+import net.kyori.adventure.audience.Audience
+
 /**
  * An interface for parsing messages for FishyMessengers.
  * Implementations of this interface define how a string message is parsed.
@@ -12,6 +14,6 @@ interface MessageParser {
      * @param string The input string to be parsed.
      * @return The parsed string.
      */
-    fun parse(string: String): String
+    fun parse(string: String, audience: Audience): String
 
 }

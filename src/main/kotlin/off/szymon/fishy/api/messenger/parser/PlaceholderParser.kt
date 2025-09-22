@@ -1,5 +1,7 @@
 package off.szymon.fishy.api.messenger.parser
 
+import net.kyori.adventure.audience.Audience
+
 open class PlaceholderParser(vararg placeholders: Pair<String, String>) : MessageParser {
 
     constructor(placeholders: Map<String, String>) : this(*placeholders.toList().toTypedArray())
@@ -20,7 +22,7 @@ open class PlaceholderParser(vararg placeholders: Pair<String, String>) : Messag
         placeholders.remove(key)
     }
 
-    override fun parse(string: String): String {
+    override fun parse(string: String, audience: Audience): String {
         var result = string
         for ((key, value) in placeholders) {
             result = result.replace(key, value)
