@@ -21,7 +21,7 @@ import java.nio.file.Path
  * @param header An optional header to include in the YAML file.
  * @constructor Creates a `FishySimpleConfigurateYamlFile` instance and ensures the file exists. If it does not exist, it is created.
  */
-class FishySimpleConfigurateYamlFile(
+open class FishySimpleConfigurateYamlFile(
     val fileName: String,
     val directory: Path,
     val header: String = ""
