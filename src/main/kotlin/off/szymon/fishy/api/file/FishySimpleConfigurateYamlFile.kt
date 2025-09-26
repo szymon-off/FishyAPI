@@ -1,7 +1,8 @@
-package off.szymon.fishy.api.file;
+package off.szymon.fishy.api.file
 
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.loader.HeaderMode
+import org.spongepowered.configurate.serialize.TypeSerializer
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import java.io.File
@@ -24,7 +25,8 @@ import java.nio.file.Path
 open class FishySimpleConfigurateYamlFile(
     val fileName: String,
     val directory: Path,
-    val header: String = ""
+    val header: String = "",
+    vararg additionalSerializers: Pair<Class<*>, TypeSerializer<*>>
 ) {
 
     val path: Path = directory.resolve(fileName)
@@ -36,6 +38,12 @@ open class FishySimpleConfigurateYamlFile(
             opts.shouldCopyDefaults(true)
                 .header(header)
                 .implicitInitialization(true)
+                .serializers { builder ->
+                    for ((clazz, serializer) in additionalSerializers) {
+                        @Suppress("UNCHECKED_CAST")
+                        builder.register(clazz as Class<Any>, serializer as TypeSerializer<Any>)
+                    }
+                }
         }
         .indent(2)
         .nodeStyle(NodeStyle.BLOCK)
