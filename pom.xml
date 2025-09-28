@@ -105,6 +105,10 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
+        <repository>
+            <id>fishy-dependencies</id>
+            <url>https://repo.jadanaryby.pl/repository/fishy-dependencies/</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -135,10 +139,15 @@
             <artifactId>Simple-Yaml</artifactId>
             <version>1.8.4</version>
         </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.spongepowered</groupId>-->
+<!--            <artifactId>configurate-yaml</artifactId>-->
+<!--            <version>4.2.0</version>-->
+<!--        </dependency>-->
         <dependency>
             <groupId>org.spongepowered</groupId>
             <artifactId>configurate-yaml</artifactId>
-            <version>4.2.0</version>
+            <version>4.2.0+YAML_COMMENTS</version>
         </dependency>
         <dependency>
             <groupId>org.spongepowered</groupId>
