@@ -111,6 +111,27 @@
         </repository>
     </repositories>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Force the forked version across transitive deps -->
+            <dependency>
+                <groupId>org.spongepowered</groupId>
+                <artifactId>configurate-core</artifactId>
+                <version>4.2.0+YAML_COMMENTS</version>
+            </dependency>
+            <dependency>
+                <groupId>org.spongepowered</groupId>
+                <artifactId>configurate-yaml</artifactId>
+                <version>4.2.0+YAML_COMMENTS</version>
+            </dependency>
+            <dependency>
+                <groupId>org.spongepowered</groupId>
+                <artifactId>configurate-extra-kotlin</artifactId>
+                <version>4.2.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
@@ -134,31 +155,35 @@
             <artifactId>adventure-text-minimessage</artifactId>
             <version>4.24.0</version>
         </dependency>
+        <!-- forked YAML (original coordinates) -->
+        <dependency>
+            <groupId>org.spongepowered</groupId>
+            <artifactId>configurate-yaml</artifactId>
+            <version>4.2.0+YAML_COMMENTS</version>
+        </dependency>
+        <!-- forked core (original coordinates) -->
+        <dependency>
+            <groupId>org.spongepowered</groupId>
+            <artifactId>configurate-core</artifactId>
+            <version>4.2.0+YAML_COMMENTS</version>
+        </dependency>
+        <!-- extra-kotlin, but exclude any core it would bring -->
+        <dependency>
+            <groupId>org.spongepowered</groupId>
+            <artifactId>configurate-extra-kotlin</artifactId>
+            <version>4.2.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.spongepowered</groupId>
+                    <artifactId>configurate-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>com.github.Carleslc.Simple-YAML</groupId>
             <artifactId>Simple-Yaml</artifactId>
             <version>1.8.4</version>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>org.spongepowered</groupId>-->
-<!--            <artifactId>configurate-yaml</artifactId>-->
-<!--            <version>4.2.0</version>-->
-<!--        </dependency>-->
-        <dependency>
-            <groupId>forked.org.spongepowered</groupId>
-            <artifactId>tim203-configurate-core</artifactId>
-            <version>4.2.0+YAML_COMMENTS</version>
-        </dependency>
-        <dependency>
-            <groupId>forked.org.spongepowered</groupId>
-            <artifactId>tim203-configurate-yaml</artifactId>
-            <version>4.2.0+YAML_COMMENTS</version>
-        </dependency>
-<!--        <dependency>-->
-<!--            <groupId>org.spongepowered</groupId>-->
-<!--            <artifactId>configurate-extra-kotlin</artifactId>-->
-<!--            <version>4.2.0</version>-->
-<!--        </dependency>-->
     </dependencies>
 
     <distributionManagement>
