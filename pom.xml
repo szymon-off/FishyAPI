@@ -146,6 +146,11 @@
 <!--        </dependency>-->
         <dependency>
             <groupId>forked.org.spongepowered</groupId>
+            <artifactId>tim203-configurate-core</artifactId>
+            <version>4.2.0+YAML_COMMENTS</version>
+        </dependency>
+        <dependency>
+            <groupId>forked.org.spongepowered</groupId>
             <artifactId>tim203-configurate-yaml</artifactId>
             <version>4.2.0+YAML_COMMENTS</version>
         </dependency>
@@ -168,15 +173,5 @@
             <url>https://repo.jadanaryby.pl/repository/fishy-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
-
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>forked.org.spongepowered</groupId>
-                <artifactId>tim203-configurate-core</artifactId>
-                <version>4.2.0+YAML_COMMENTS</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 
 </project>
