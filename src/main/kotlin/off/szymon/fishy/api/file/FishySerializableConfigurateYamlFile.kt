@@ -42,7 +42,7 @@ open class FishySerializableConfigurateYamlFile<T : Any>(
         }
         .indent(2)
         .nodeStyle(NodeStyle.BLOCK)
-        .headerMode(HeaderMode.PRESET)
+        .headerMode(HeaderMode.PRESERVE)
         .build()
 
     lateinit var config: T

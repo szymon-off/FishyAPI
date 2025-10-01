@@ -47,7 +47,7 @@ open class FishySimpleConfigurateYamlFile(
         }
         .indent(2)
         .nodeStyle(NodeStyle.BLOCK)
-        .headerMode(HeaderMode.PRESET)
+        .headerMode(HeaderMode.PRESERVE)
         .build()
 
     private lateinit var root: CommentedConfigurationNode
