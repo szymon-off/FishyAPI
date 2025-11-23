@@ -61,12 +61,14 @@ open class FishyMessenger(var prefix: Component, var parser: MessageParser = Emp
     }
 
     /**
-     * Sends a message to the specified audience, retrieving it from a YAML file.
-     * This method will deserialize the string from the YAML file into a `Component` using the provided parser and MiniMessage.
+     * Sends a message to the specified audience, retrieving it from a file.
+     * This method will deserialize the string from the file into a `Component` using the provided parser and MiniMessage.
      *
      * @param target The audience to send the message to.
      * @param messagesFile The file containing the messages.
      * @param path The path in the file to retrieve the message from.
+     * @param def The default message to use if the path is not found.
+     * @param throwIfNotFound Whether to throw an exception if the message is not found
      * @param prefix The prefix to prepend to the message. Defaults to the class's prefix.
      * @param parser The parser to use for parsing the message. Defaults to the class's parser.
      * @param escapeMiniMessage Whether to escape MiniMessage tags in the message. Defaults to `false`.
