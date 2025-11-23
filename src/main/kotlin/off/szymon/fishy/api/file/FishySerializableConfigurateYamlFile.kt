@@ -25,7 +25,11 @@ import java.nio.file.Path
  */
 @Deprecated(
     message = "FishySerializableConfigurateYamlFile is deprecated and will be removed in future versions. Please use FishySerializedConfigurateFile with appropriate serialization methods instead.",
-    level = DeprecationLevel.ERROR // Will be removed in future versions
+    level = DeprecationLevel.ERROR, // Will be removed in future versions
+    replaceWith = ReplaceWith(
+        "FishySerializedConfigurateFile",
+        "off.szymon.fishy.api.file.FishySerializedConfigurateFile"
+    )
 )
 open class FishySerializableConfigurateYamlFile<T : Any>(
     val fileName: String = "config.yml",

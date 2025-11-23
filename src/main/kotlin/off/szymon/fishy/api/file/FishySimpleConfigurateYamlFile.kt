@@ -24,7 +24,11 @@ import java.nio.file.Path
  */
 @Deprecated(
     message = "FishySimpleConfigurateYamlFile is deprecated and will be removed in future versions. Please use FishyConfigurateFile with appropriate loader and node types instead.",
-    level = DeprecationLevel.ERROR // Will be removed in future versions
+    level = DeprecationLevel.ERROR, // Will be removed in future versions
+    replaceWith = ReplaceWith(
+        "FishyConfigurateFile",
+        "off.szymon.fishy.api.file.FishyConfigurateFile"
+    )
 )
 open class FishySimpleConfigurateYamlFile(
     val fileName: String,
