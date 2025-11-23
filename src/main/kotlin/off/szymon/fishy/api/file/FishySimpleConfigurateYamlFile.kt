@@ -22,6 +22,10 @@ import java.nio.file.Path
  * @param header An optional header to include in the YAML file.
  * @constructor Creates a `FishySimpleConfigurateYamlFile` instance and ensures the file exists. If it does not exist, it is created.
  */
+@Deprecated(
+    message = "FishySimpleConfigurateYamlFile is deprecated and will be removed in future versions. Please use FishyConfigurateFile with appropriate loader and node types instead.",
+    level = DeprecationLevel.ERROR // Will be removed in future versions
+)
 open class FishySimpleConfigurateYamlFile(
     val fileName: String,
     val directory: Path,

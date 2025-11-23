@@ -23,6 +23,10 @@ import java.nio.file.Path
  * @param header The header comment to be added at the top of the YAML file.
  * @param clazz The class type to which the YAML configuration will be mapped.
  */
+@Deprecated(
+    message = "FishySerializableConfigurateYamlFile is deprecated and will be removed in future versions. Please use FishySerializedConfigurateFile with appropriate serialization methods instead.",
+    level = DeprecationLevel.ERROR // Will be removed in future versions
+)
 open class FishySerializableConfigurateYamlFile<T : Any>(
     val fileName: String = "config.yml",
     val directory: Path,

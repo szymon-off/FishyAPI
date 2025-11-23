@@ -5,12 +5,14 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>off.szymon.fishy.api</groupId>
-    <artifactId>FishyAPI</artifactId>
+    <artifactId>fishy-api</artifactId>
+    <name>FishyAPI</name>
     <version>${revision}</version>
 
     <properties>
         <revision>0.0.0-UNKNOWN</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <kotlin.version>2.3.0-RC</kotlin.version>
         <kotlin.code.style>official</kotlin.code.style>
         <kotlin.compiler.jvmTarget>17</kotlin.compiler.jvmTarget>
         <maven.compiler.source>17</maven.compiler.source>
@@ -24,7 +26,7 @@
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
-                <version>2.1.20</version>
+                <version>${kotlin.version}</version>
                 <executions>
                     <execution>
                         <id>compile</id>
@@ -94,10 +96,6 @@
 
     <repositories>
         <repository>
-            <id>mavenCentral</id>
-            <url>https://repo1.maven.org/maven2/</url>
-        </repository>
-        <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
@@ -107,7 +105,7 @@
         </repository>
         <repository>
             <id>fishy-dependencies</id>
-            <url>https://repo.jadanaryby.pl/repository/fishy-dependencies/</url>
+            <url>https://repo.szymonoff.me/repository/fishy-dependencies/</url>
         </repository>
     </repositories>
 
@@ -127,7 +125,12 @@
             <dependency>
                 <groupId>org.spongepowered</groupId>
                 <artifactId>configurate-extra-kotlin</artifactId>
-                <version>4.2.0</version>
+                <version>4.2.0+YAML_COMMENTS</version>
+            </dependency>
+            <dependency>
+                <groupId>org.spongepowered</groupId>
+                <artifactId>configurate-gson</artifactId>
+                <version>4.2.0+YAML_COMMENTS</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -147,8 +150,8 @@
         </dependency>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib</artifactId>
-            <version>2.1.20</version>
+            <artifactId>kotlin-stdlib-jdk8</artifactId>
+            <version>${kotlin.version}</version>
         </dependency>
         <dependency>
             <groupId>net.kyori</groupId>
@@ -167,6 +170,17 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <dependency>
+            <groupId>org.spongepowered</groupId>
+            <artifactId>configurate-gson</artifactId>
+            <version>4.2.0+YAML_COMMENTS</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.spongepowered</groupId>
+                    <artifactId>configurate-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- forked core (original coordinates) -->
         <dependency>
             <groupId>org.spongepowered</groupId>
@@ -177,7 +191,7 @@
         <dependency>
             <groupId>org.spongepowered</groupId>
             <artifactId>configurate-extra-kotlin</artifactId>
-            <version>4.2.0</version>
+            <version>4.2.0+YAML_COMMENTS</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.spongepowered</groupId>
@@ -196,12 +210,12 @@
         <repository>
             <id>nexus</id>
             <name>JadaNaRyby Repo Releases</name>
-            <url>https://repo.jadanaryby.pl/repository/fishy-releases/</url>
+            <url>https://repo.szymonoff.me/repository/fishy-releases/</url>
         </repository>
         <snapshotRepository>
             <id>nexus</id>
             <name>JadaNaRyby Repo Snapshots</name>
-            <url>https://repo.jadanaryby.pl/repository/fishy-snapshots/</url>
+            <url>https://repo.szymonoff.me/repository/fishy-snapshots/</url>
         </snapshotRepository>
     </distributionManagement>
 

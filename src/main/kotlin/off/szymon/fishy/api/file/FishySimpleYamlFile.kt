@@ -13,6 +13,10 @@ import java.nio.file.Path
  * @param fileName The name of the YAML file.
  * @param path The path of the directory where the YAML file will be created or loaded from.
  */
+@Deprecated(
+    message = "SimpleYaml is outdated and no longer maintained. FishyAPI will be moving to Configurate for configuration management. Please use FishyConfigurateFile<Yaml> instead.",
+    level = DeprecationLevel.ERROR, // Will be removed in future versions
+)
 open class FishySimpleYamlFile(val fileName: String, path: Path) : YamlConfiguration() {
 
     val file: File = path.resolve(fileName).toFile()
