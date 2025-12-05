@@ -16,13 +16,5 @@ class FishyAPI {
                 ?: "0.0.0-UNKNOWN"
         }
     }
-//   // Example usage of FishyFileMessenger
-//    init {
-//        val exampleYamlFile = FishyConfigurateFile<YamlConfigurationLoader, CommentedConfigurationNode, YamlConfigurationLoader.Builder>(
-//            "fishyapi.yml", Path.of("plugins"), { YamlConfigurationLoader.builder() }, "FishyAPI Configuration File"
-//        )
-//        val messenger = FishyFileMessenger(exampleYamlFile, Component.text("[FishyAPI] "))
-//        messenger.sendMessageFromFilePath(Audience.empty(), "path", "to", "example", def = "NOT FOUND")
-//    }
 
 }
