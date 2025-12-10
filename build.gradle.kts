@@ -96,8 +96,8 @@ publishing {
     publications {
         create<MavenPublication>("mavenJava") {
             from(components["java"])
-            artifact(tasks["sourcesJar"])
-            artifact(tasks["dokkaJavadocJar"])
+            artifact(tasks.named("sourcesJar"))
+            artifact(tasks.named("dokkaJavadocJar"))
         }
     }
 
