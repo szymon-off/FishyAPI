@@ -44,6 +44,14 @@ open class FishySerializedConfigurateFile<
     header: String = ""
 ) : FishyConfigurateFile<L, N, B>(fileName, directory, builderFactory, header) {
 
+    constructor(fileName: String, directory: Path, builderClass: Class<B>, clazz: Class<T>, header: String = "") :
+        this(
+            fileName,
+            directory,
+            { builderClass.getDeclaredConstructor().newInstance() },
+            clazz,
+            header
+        )
     /**
      * The fully-typed configuration object.
      *

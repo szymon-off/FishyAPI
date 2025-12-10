@@ -1,0 +1,114 @@
+plugins {
+    kotlin("jvm") version libs.versions.kotlin.get()
+    id("org.jetbrains.dokka") version "1.9.0"
+    `java-library`
+    `maven-publish`
+}
+
+group = "off.szymon"
+// Replaced if built with GitHub Actions or Gradle CLI -PpluginVersion=...
+val pluginVersion = project.findProperty("pluginVersion") as String? ?: "0.0.0-UNKNOWN"
+version = pluginVersion
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.szymonoff.me/repository/fishy-dependencies/")
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    /* Adventure API */
+    api("net.kyori:adventure-text-minimessage:${libs.versions.adventure.get()}")
+
+    /* Configurate */
+    api("org.spongepowered:configurate-core:${libs.versions.configurate.get()}")
+    api("org.spongepowered:configurate-yaml:${libs.versions.configurate.get()}")
+    api("org.spongepowered:configurate-gson:${libs.versions.configurate.get()}")
+    api("org.spongepowered:configurate-extra-kotlin:${libs.versions.configurate.get()}")
+
+    /* Other */
+    api("com.github.Carleslc.Simple-YAML:Simple-Yaml:${libs.versions.simpleYaml.get()}")
+}
+
+/* Generate Version.kt */
+val generateVersion by tasks.registering {
+    val outputDir = layout.buildDirectory.dir("generated/source/version/kotlin")
+
+    outputs.dir(outputDir)
+
+    doLast {
+        val versionFile = outputDir.get().file("Version.kt").asFile
+        versionFile.parentFile.mkdirs()
+        versionFile.writeText(
+            """
+            package off.szymon.fishy.api.generated
+
+            object Version {
+                const val VERSION: String = "$version"
+            }
+            """.trimIndent()
+        )
+    }
+}
+
+/* Generate Sources Jar */
+val sourcesJar by tasks.registering(Jar::class) {
+    archiveClassifier.set("sources")
+    from(sourceSets.main.get().allSource)
+}
+
+/* Dokka HTML Javadoc Jar */
+val dokkaJavadocJar by tasks.registering(Jar::class) {
+    dependsOn(tasks.dokkaHtml)
+    archiveClassifier.set("javadoc")
+    from(tasks.dokkaHtml)
+}
+
+artifacts {
+    add("archives", sourcesJar)
+    add("archives", dokkaJavadocJar)
+}
+
+sourceSets {
+    named("main") {
+        java.srcDirs("src/main/kotlin")
+        resources.srcDirs("src/main/resources")
+        kotlin.srcDir(generateVersion.map { it.outputs.files.singleFile })
+    }
+}
+
+tasks.compileKotlin {
+    dependsOn(generateVersion)
+}
+
+tasks.build {
+    dependsOn(sourcesJar, dokkaJavadocJar)
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+            artifact(tasks["sourcesJar"])
+            artifact(tasks["dokkaJavadocJar"])
+        }
+    }
+
+    repositories {
+        maven {
+            name = "fishyReleases"
+            url = uri("https://repo.szymonoff.me/repository/fishy-releases/")
+            credentials {
+                username = project.findProperty("repoUser") as String? ?: System.getenv("REPO_USER")
+                password = project.findProperty("repoPassword") as String? ?: System.getenv("REPO_PASSWORD")
+            }
+        }
+    }
+}

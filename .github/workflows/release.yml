@@ -1,0 +1,78 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Extract version from tag
+        id: vars
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          build-scan-publish: true
+          build-scan-terms-of-use-url: "https://gradle.com/terms-of-service"
+          build-scan-terms-of-use-agree: "yes"
+
+      - name: Grant execute permission for Gradle wrapper
+        run: chmod +x ./gradlew
+
+      - name: Build with Gradle
+        run: |
+          ./gradlew build -PpluginVersion=${{ steps.vars.outputs.version }}
+        env:
+          REPO_USER: ${{ secrets.REPOSITORY_USERNAME }}
+          REPO_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
+
+      - name: Generate release description
+        id: release_desc
+        run: |
+          VERSION=${{ steps.vars.outputs.version }}
+          CURRENT_TAG=${{ steps.vars.outputs.tag }}
+          
+          # Find the previous tag that starts with v*, sorted by date
+          PREV_TAG=$(git tag --sort=-creatordate | grep '^v' | grep -v "^${CURRENT_TAG}$" | head -n1)
+          
+          # Generate commit list between previous tag and current tag
+          COMMITS=$(git log ${PREV_TAG}..${CURRENT_TAG} --pretty=format:"- [%h](https://github.com/szymon-off/FishyAPI/commit/%H): %s")
+          
+          # Read instructions template and replace placeholders
+          DESCRIPTION=$(sed "s/{VERSION}/$VERSION/g; s|{COMMITS}|$COMMITS|g" .github/workflows/release_instructions.md)
+          
+          echo "$DESCRIPTION" > release_description.txt
+          echo "description<<EOF" >> $GITHUB_OUTPUT
+          echo "$DESCRIPTION" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.vars.outputs.tag }}
+          name: "FishyAPI ${{ steps.vars.outputs.version }}"
+          body: ${{ steps.release_desc.outputs.description }}
+          draft: false
+          prerelease: false
+          files: |
+            build/libs/*.jar

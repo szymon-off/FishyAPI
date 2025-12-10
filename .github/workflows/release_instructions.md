@@ -13,8 +13,8 @@
 </repositories>
 
 <dependency>
-  <groupId>off.szymon.fishy.api</groupId>
-  <artifactId>FishyAPI</artifactId>
+  <groupId>off.szymon</groupId>
+  <artifactId>fishy-api</artifactId>
   <version>{VERSION}</version>
 </dependency>
 ```
@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    implementation "off.szymon.fishy.api:FishyAPI:{VERSION}"
+    implementation "off.szymon:fishy-api:{VERSION}"
 }
 ```
 
@@ -37,6 +37,6 @@ repositories {
 }
 
 dependencies {
-    implementation("off.szymon.fishy.api:FishyAPI:{VERSION}")
+    implementation("off.szymon:fishy-api:{VERSION}")
 }
 ```
