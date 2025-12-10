@@ -6,7 +6,8 @@ plugins {
 }
 
 group = "off.szymon"
-val pluginVersion = project.findProperty("pluginVersion") as String? ?: "0.0.0-UNKNOWN" // Replaced if built with GitHub Actions or Gradle CLI -PpluginVersion=...
+// Replaced automatically if built with GitHub Actions or Gradle CLI -PpluginVersion=...
+val pluginVersion = project.findProperty("pluginVersion") as String? ?: "0.0.0-UNKNOWN"
 version = pluginVersion
 
 java {
