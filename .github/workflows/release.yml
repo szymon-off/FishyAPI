@@ -41,7 +41,7 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          ./gradlew build -PpluginVersion=${{ steps.vars.outputs.version }}
+          ./gradlew publish -PpluginVersion=${{ steps.vars.outputs.version }}
         env:
           REPO_USER: ${{ secrets.REPOSITORY_USERNAME }}
           REPO_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
