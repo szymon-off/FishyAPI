@@ -5,13 +5,13 @@ Fishy API is a Kotlin/Java library providing simple YAML file management and fle
 ## Features
 
 - **YAML File Management**  
-  Use `FishyYamlFile` for easy loading, saving, and modifying YAML files.  
+  Use `FishyConfigurateFile` for easy loading, saving, and modifying YAML files.  
   - Ensures file existence and auto-creation.
   - Supports loading from resources.
   - Simple methods for saving, reloading, and updating values.
 
 - **Message Handling**  
-  Use `FishyMessenger` and `FishyYamlMessenger` for sending formatted messages to audiences.  
+  Use `FishyMessenger` and `FishyFileMessenger` for sending formatted messages to audiences.  
   - Supports MiniMessage formatting.
   - Prefix support for consistent message styling.
   - Message parsing and escaping.

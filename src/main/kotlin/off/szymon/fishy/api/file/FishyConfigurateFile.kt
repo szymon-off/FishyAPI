@@ -20,6 +20,7 @@ import java.nio.file.Path
  * @param L The loader type (e.g. [YamlConfigurationLoader][org.spongepowered.configurate.yaml.YamlConfigurationLoader]).
  * @param N The node type used by the loader (e.g [CommentedConfigurationNode][org.spongepowered.configurate.CommentedConfigurationNode]).
  * @param B The builder type used to construct the loader (e.g [YamlConfigurationLoader.Builder][org.spongepowered.configurate.yaml.YamlConfigurationLoader.Builder]).
+ *
  * @param fileName Name of the configuration file.
  * @param directory Directory where the file is located.
  * @param builderFactory Factory function that returns a fresh loader builder. The [path] and default options will be applied (and overridden) automatically.
