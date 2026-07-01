@@ -100,11 +100,18 @@ publishing {
             artifact(tasks.named("dokkaJavadocJar"))
         }
     }
-
     repositories {
         maven {
-            name = "fishyReleases"
-            url = uri("https://repo.szymonoff.me/repository/fishy-releases/")
+            name = "mavenReleases"
+            url = uri("https://repo.szymonoff.me/repository/maven-releases/")
+            credentials {
+                username = project.findProperty("repoUser") as String? ?: System.getenv("REPO_USER")
+                password = project.findProperty("repoPassword") as String? ?: System.getenv("REPO_PASSWORD")
+            }
+        }
+        maven {
+            name = "mavenSnapshots"
+            url = uri("https://repo.szymonoff.me/repository/maven-snapshots/")
             credentials {
                 username = project.findProperty("repoUser") as String? ?: System.getenv("REPO_USER")
                 password = project.findProperty("repoPassword") as String? ?: System.getenv("REPO_PASSWORD")

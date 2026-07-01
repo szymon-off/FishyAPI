@@ -1,1 +1,1 @@
-rootProject.name = "FishyAPI"
+rootProject.name = "fishy-api"

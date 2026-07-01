@@ -1,85 +1,111 @@
-name: Publish Release
+name: Publish
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
 
 jobs:
-  build-release:
+  publish:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # need full history + tags for git describe / git log
 
-      - name: Set up JDK
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "21"
-
-      - name: Extract version from tag
-        id: vars
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          VERSION="${TAG#v}"
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          distribution: temurin
+          java-version: 21
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          build-scan-publish: true
-          build-scan-terms-of-use-url: "https://gradle.com/terms-of-service"
-          build-scan-terms-of-use-agree: "yes"
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Grant execute permission for Gradle wrapper
+      - name: Determine version info
+        id: vars
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#v}"
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          else
+            SHORT_SHA=$(git rev-parse --short=8 HEAD)
+            PREV_TAG_RAW=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+            PREV_TAG="${PREV_TAG_RAW#v}"
+            if [ -z "$PREV_TAG" ]; then
+              PREV_TAG="0.0.0"
+            fi
+            VERSION="${PREV_TAG}+${SHORT_SHA}"
+            COMMIT_MSG=$(git log -1 --pretty=%s)
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+            {
+              echo "commit_message<<GH_EOF_MSG"
+              echo "$COMMIT_MSG"
+              echo "GH_EOF_MSG"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build with Gradle
-        run: |
-          ./gradlew publish -PpluginVersion=${{ steps.vars.outputs.version }}
+      - name: Publish release build to Maven
+        if: steps.vars.outputs.is_release == 'true'
+        run: ./gradlew publishMavenJavaPublicationToMavenReleasesRepository -PpluginVersion=${{ steps.vars.outputs.version }}
         env:
           REPO_USER: ${{ secrets.REPOSITORY_USERNAME }}
           REPO_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
 
-      - name: Generate release description
-        id: release_desc
-        run: |
-          VERSION=${{ steps.vars.outputs.version }}
-          CURRENT_TAG=${{ steps.vars.outputs.tag }}
-          
-          # Find previous tag
-          PREV_TAG=$(git tag --sort=-creatordate | grep '^v' | grep -v "^${CURRENT_TAG}$" | head -n1)
-          
-          # Generate commits
-          if [ -z "$PREV_TAG" ]; then
-            COMMITS=$(git log ${CURRENT_TAG} --pretty=format:"- [%h](https://github.com/szymon-off/FishyAPI/commit/%H): %s")
-          else
-            COMMITS=$(git log ${PREV_TAG}..${CURRENT_TAG} --pretty=format:"- [%h](https://github.com/szymon-off/FishyAPI/commit/%H): %s")
-          fi
-          
-          # Read template and replace placeholders safely
-          TEMPLATE=$(<.github/workflows/release_instructions.md)
-          DESCRIPTION="${TEMPLATE//\{VERSION\}/$VERSION}"
-          DESCRIPTION="${DESCRIPTION//\{COMMITS\}/$COMMITS}"
-          
-          echo "$DESCRIPTION" > release_description.txt
-          echo "description<<EOF" >> $GITHUB_OUTPUT
-          echo "$DESCRIPTION" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+      - name: Publish snapshot build to Maven
+        if: steps.vars.outputs.is_release == 'false'
+        run: ./gradlew publishMavenJavaPublicationToMavenSnapshotsRepository -PpluginVersion=${{ steps.vars.outputs.version }}
+        env:
+          REPO_USER: ${{ secrets.REPOSITORY_USERNAME }}
+          REPO_PASSWORD: ${{ secrets.REPOSITORY_PASSWORD }}
 
+      - name: Build release notes (tagged release)
+        if: steps.vars.outputs.is_release == 'true'
+        id: notes
+        run: |
+          CURRENT_TAG="${{ steps.vars.outputs.tag }}"
+          PREV_TAG=$(git tag --sort=-creatordate | grep -Fxv "$CURRENT_TAG" | head -n1)
+          if [ -z "$PREV_TAG" ]; then
+            RANGE="$CURRENT_TAG"
+          else
+            RANGE="$PREV_TAG..$CURRENT_TAG"
+          fi
+          {
+            echo "body<<GH_EOF_BODY"
+            echo "## What's changed?"
+            git log $RANGE --pretty=format:"- [%h](https://github.com/szymon-off/FishyAPI/commit/%H): %s"
+            echo ""
+            echo "GH_EOF_BODY"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: ncipollo/release-action@v1
+        if: steps.vars.outputs.is_release == 'true'
+        uses: softprops/action-gh-release@v2
         with:
-          tag: ${{ steps.vars.outputs.tag }}
+          tag_name: ${{ steps.vars.outputs.tag }}
           name: "FishyAPI ${{ steps.vars.outputs.version }}"
-          body: ${{ steps.release_desc.outputs.description }}
-          draft: false
+          body: ${{ steps.notes.outputs.body }}
           prerelease: false
-          files: |
-            build/libs/*.jar
+
+      - name: Create GitHub Pre-release
+        if: steps.vars.outputs.is_release == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "snapshot-${{ steps.vars.outputs.version }}"
+          target_commitish: ${{ github.sha }}
+          name: "FishyAPI ${{ steps.vars.outputs.version }}"
+          body: |
+            - ${{ steps.vars.outputs.commit_message }}
+          prerelease: true
