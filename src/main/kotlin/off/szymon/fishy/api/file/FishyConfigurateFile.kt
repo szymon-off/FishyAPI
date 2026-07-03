@@ -1,5 +1,6 @@
 package off.szymon.fishy.api.file
 
+import jdk.javadoc.internal.doclets.formats.html.markup.HtmlStyle
 import org.spongepowered.configurate.ConfigurationOptions
 import org.spongepowered.configurate.ScopedConfigurationNode
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader
@@ -52,7 +53,7 @@ open class FishyConfigurateFile<
         .path(path)
         .defaultOptions { opts ->
             applyAdditionalOptions(
-                opts.shouldCopyDefaults(true).header(header)
+                opts.header(header)
             )
         }
         .build()
