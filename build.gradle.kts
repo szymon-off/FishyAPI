@@ -39,6 +39,7 @@ dependencies {
 
 /* Generate Version.kt */
 val generateVersion by tasks.registering {
+    description = "Generates a Version.kt file containing the current plugin version."
     val outputDir = layout.buildDirectory.dir("generated/source/version/kotlin")
 
     outputs.dir(outputDir)
