@@ -12,8 +12,9 @@ interface MessageParser {
      * Parses the given string and returns the parsed result.
      *
      * @param string The input string to be parsed.
+     * @param audience The audience provided to the FishyMessenger.
      * @return The parsed string.
      */
-    fun parse(string: String, audience: Audience): String
+    fun parse(string: String, audience: Audience = Audience.empty()): String
 
 }
