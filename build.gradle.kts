@@ -32,9 +32,6 @@ dependencies {
     api("org.spongepowered:configurate-yaml:${libs.versions.configurate.get()}")
     api("org.spongepowered:configurate-gson:${libs.versions.configurate.get()}")
     api("org.spongepowered:configurate-extra-kotlin:${libs.versions.configurate.get()}")
-
-    /* Other */
-    api("com.github.Carleslc.Simple-YAML:Simple-Yaml:${libs.versions.simpleYaml.get()}")
 }
 
 /* Generate Version.kt */
