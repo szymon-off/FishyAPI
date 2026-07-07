@@ -19,7 +19,7 @@ java {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://repo.szymonoff.me/repository/fishy-dependencies/")
+    maven("https://repo.szymonoff.me/repository/maven-dependencies/")
     maven("https://jitpack.io")
 }
 
