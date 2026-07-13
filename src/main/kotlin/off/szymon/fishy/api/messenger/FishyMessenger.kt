@@ -43,21 +43,7 @@ open class FishyMessenger(var prefix: Component, var parser: MessageParser = Emp
         if (escapeMiniMessage) {
             str = MiniMessage.miniMessage().escapeTags(str)
         }
-        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str, target)), prefix)
-    }
-
-    /**
-     * Sends a message to the specified audience, parsing it from a string.
-     * This method will deserialize the string into a `Component` using the provided parser and MiniMessage.
-     *
-     * @param target The audience to send the message to.
-     * @param message The message to be sent as a `String`.
-     * @param parser The parser to use for parsing the message. Defaults to the class's parser.
-     * @param prefix The prefix to prepend to the message. Defaults to the class's prefix.
-     * @param escapeMiniMessage Whether to escape MiniMessage tags in the message. Defaults to `false`.
-     */
-    fun sendMessage(target: Audience, message: String, parser: MessageParser = this.parser, prefix: Component = this.prefix, escapeMiniMessage: Boolean = false) {
-        sendMessage(target, message, prefix, parser, escapeMiniMessage)
+        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str, target)))
     }
 
     /**

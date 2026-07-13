@@ -10,13 +10,13 @@ import net.kyori.adventure.audience.Audience
  * resolution, color code translation, legacy formatting) into a single
  * pipeline that can be used wherever a single [MessageParser] is expected.
  *
- * @property parsers the ordered collection of parsers to apply, in iteration order
+ * @property parsers the ordered iterable of parsers to apply, in iteration order
  */
-open class MultiParser(val parsers: Collection<MessageParser>) : MessageParser {
+open class MultiParser(val parsers: Iterable<MessageParser>) : MessageParser {
 
     /**
      * Convenience constructor allowing parsers to be passed as varargs
-     * instead of a [Collection].
+     * instead of a [Iterable].
      *
      * @param parsers the parsers to apply, in the given order
      */
