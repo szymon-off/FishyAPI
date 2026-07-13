@@ -1,8 +1,10 @@
 package off.szymon.fishy.api.messenger
 
+import jdk.internal.joptsimple.internal.Messages.message
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
+import net.kyori.adventure.text.minimessage.translation.Argument.target
 import off.szymon.fishy.api.file.FishyConfigurateFile
 import off.szymon.fishy.api.messenger.parser.EmptyParser
 import off.szymon.fishy.api.messenger.parser.MessageParser
@@ -38,12 +40,12 @@ open class FishyMessenger(var prefix: Component, var parser: MessageParser = Emp
      * @param parser The parser to use for parsing the message. Defaults to the class's parser.
      * @param escapeMiniMessage Whether to escape MiniMessage tags in the message. Defaults to `false`.
      */
-    fun sendMessage(target: Audience, message: String, prefix: Component = this.prefix, parser: MessageParser = this.parser, escapeMiniMessage: Boolean = false) {
+    fun sendMessage(target: Audience, message: String, parser: MessageParser = this.parser, prefix: Component = this.prefix, escapeMiniMessage: Boolean = false) {
         var str = message
         if (escapeMiniMessage) {
             str = MiniMessage.miniMessage().escapeTags(str)
         }
-        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str, target)))
+        sendMessage(target, MiniMessage.miniMessage().deserialize(parser.parse(str, target)), prefix)
     }
 
     /**
@@ -74,7 +76,7 @@ open class FishyMessenger(var prefix: Component, var parser: MessageParser = Emp
                 throw IllegalArgumentException("Message not found at path: ${path.joinToString(".")}")
             } else def
         }
-        sendMessage(target, message, prefix, parser, escapeMiniMessage)
+        sendMessage(target, message, parser, prefix, escapeMiniMessage)
     }
 
 }
