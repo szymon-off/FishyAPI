@@ -34,7 +34,7 @@ open class FishyConfigurateFile<
 >(
     val fileName: String,
     val directory: Path,
-    builderFactory: () -> B,
+    val builderFactory: () -> B,
     val header: String = ""
 ) {
 
@@ -59,7 +59,7 @@ open class FishyConfigurateFile<
         .build()
 
     /** The root configuration node. Populated after [load] is called. */
-    lateinit var root: N
+    var root: N
 
     /**
      * Ensures the file exists and immediately loads the configuration.
@@ -69,7 +69,7 @@ open class FishyConfigurateFile<
             file.parentFile.mkdirs()
             file.createNewFile()
         }
-        load()
+        root = loader.load()
     }
 
     /**

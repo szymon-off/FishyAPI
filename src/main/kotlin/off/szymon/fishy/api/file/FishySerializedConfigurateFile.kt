@@ -44,6 +44,7 @@ open class FishySerializedConfigurateFile<
     header: String = ""
 ) : FishyConfigurateFile<L, N, B>(fileName, directory, builderFactory, header) {
 
+    @Deprecated("This constructor is known to cause issues with reflection package access")
     constructor(fileName: String, directory: Path, builderClass: Class<B>, clazz: Class<T>, header: String = "") :
         this(
             fileName,
@@ -52,6 +53,7 @@ open class FishySerializedConfigurateFile<
             clazz,
             header
         )
+
     /**
      * The fully-typed configuration object.
      *
@@ -61,6 +63,10 @@ open class FishySerializedConfigurateFile<
      */
     lateinit var tree: T
         protected set
+
+    init {
+        load()
+    }
 
     /**
      * Loads the configuration and deserializes it into the [tree] object.
