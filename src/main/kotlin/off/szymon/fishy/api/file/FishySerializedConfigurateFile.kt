@@ -80,9 +80,15 @@ open class FishySerializedConfigurateFile<
     override fun load() {
         root = loader.load()
         try {
-            tree = root.get(clazz) ?: clazz.getDeclaredConstructor().newInstance().also {
-                root.set(clazz, it)
-                loader.save(root) // only save when initializing defaults
+            val hasStoredData = !root.virtual() && root.childrenMap().isNotEmpty()
+
+            tree = if (hasStoredData) {
+                root.get(clazz) ?: clazz.getDeclaredConstructor().newInstance()
+            } else {
+                clazz.getDeclaredConstructor().newInstance().also {
+                    root.set(clazz, it)
+                    loader.save(root)
+                }
             }
         } catch (e: Exception) {
             throw IOException("Failed to load configuration for ${clazz.name}", e)
