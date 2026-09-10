@@ -107,6 +107,22 @@ open class FishySerializedConfigurateFile<
     }
 
     /**
+     * Persists the current [root] to disk as-is, without first re-serializing
+     * [tree] onto it.
+     *
+     * Useful when a caller has written directly to [root] via raw node paths
+     * (e.g. a section representing an arbitrary/unbounded set of keys that
+     * [T] cannot model as fixed fields) and needs that write to survive —
+     * [save] would otherwise overwrite it with [tree]'s untouched value for
+     * that same path.
+     *
+     * @throws org.spongepowered.configurate.ConfigurateException If saving fails.
+     */
+    fun saveRoot() {
+        super.save()
+    }
+
+    /**
      * Applies the base configuration options for serialized configuration files.
      *
      * This enforces:
