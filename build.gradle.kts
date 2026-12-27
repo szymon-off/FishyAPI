@@ -56,6 +56,14 @@ val generateVersion by tasks.registering {
     }
 }
 
+/* Include the license, named after the library so it doesn't clash when shaded into a plugin */
+tasks.withType<Jar>().configureEach {
+    from("LICENSE.md") {
+        into("META-INF")
+        rename { "LICENSE-FishyAPI.md" }
+    }
+}
+
 /* Generate Sources Jar */
 val sourcesJar by tasks.registering(Jar::class) {
     archiveClassifier.set("sources")
