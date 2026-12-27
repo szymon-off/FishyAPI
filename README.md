@@ -1,63 +1,71 @@
-# Fishy API
+# FishyAPI
 
-Fishy API is a Kotlin/Java library providing simple YAML file management and flexible message handling for Minecraft plugins. It is designed for use with PaperMC server software (such as Paper and Velocity), leveraging the [Adventure](https://docs.advntr.dev/) and [MiniMessage](https://docs.advntr.dev/minimessage/) APIs for modern chat formatting.
+A small Kotlin/Java library I use in my Minecraft plugins, like [vMessage](https://github.com/szymon-off/vMessage). It handles config files (on top of [Configurate](https://github.com/SpongePowered/Configurate)) and sending [MiniMessage](https://docs.advntr.dev/minimessage/) messages with placeholders. It works on anything that uses [Adventure](https://docs.advntr.dev/), like Velocity and Paper.
 
-## Features
+It isn't 1.0 yet, so things can still change between versions.
 
-- **YAML File Management**  
-  Use `FishyConfigurateFile` for easy loading, saving, and modifying YAML files.  
-  - Ensures file existence and auto-creation.
-  - Supports loading from resources.
-  - Simple methods for saving, reloading, and updating values.
+## Adding it
 
-- **Message Handling**  
-  Use `FishyMessenger` and `FishyFileMessenger` for sending formatted messages to audiences.  
-  - Supports MiniMessage formatting.
-  - Prefix support for consistent message styling.
-  - Message parsing and escaping.
-  - Load messages from YAML files for easy localization.
-
-## Usage
-
-> For snapshot builds, check the [wiki](https://github.com/szymon-off/fishyapi/wiki).
-
-### Maven
-
-Add the following to your `pom.xml`:
-
-```xml
-<repository>
-    <id>fishy-releases</id>
-    <url>https://repo.jadanaryby.pl/repository/fishy-releases/</url>
-</repository>
-
-<dependency>
-    <groupId>off.szymon.fishy.api</groupId>
-    <artifactId>FishyAPI</artifactId>
-    <version>1.0.0</version> <!-- Replace with the latest version -->
-</dependency>
-```
-
-### Gradle Groovy
-
-```groovy
-repositories {
-    maven { url 'https://repo.jadanaryby.pl/repository/fishy-releases/' }
-}
-
-dependencies {
-    implementation 'off.szymon.fishy.api:FishyAPI:1.0.0' // Replace with the latest version
-}
-```
-
-### Gradle Kotlin DSL
+You need Java 17 or newer.
 
 ```kotlin
 repositories {
-    maven { url = uri("https://repo.jadanaryby.pl/repository/fishy-releases/") }
+    maven("https://repo.szymonoff.me/repository/maven-public/")
 }
 
 dependencies {
-    implementation("off.szymon.fishy.api:FishyAPI:1.0.0") // Replace with the latest version
+    implementation("off.szymon:fishy-api:<version>")
 }
 ```
+
+Shade and relocate it, so it doesn't clash with other plugins using a different version. Velocity and Paper already come with Adventure, so exclude `net.kyori` there.
+
+Versions like `0.9.5+eaab114a` are snapshots: the last release plus the commit they were built from.
+
+## Config files
+
+`FishySerializedConfigurateFile` loads a file into a class and saves it back. The file is created with the defaults on first start, and options you add later are written into existing files.
+
+```kotlin
+@ConfigSerializable
+class MyConfig {
+    @Comment("Shown to players when they join")
+    var welcome = "<green>Welcome!"
+}
+
+val config = FishySerializedConfigurateFile(
+    "config.yml", dataDirectory, { YamlConfigurationLoader.builder() }, MyConfig::class.java
+)
+
+config.tree.welcome // read
+config.load()       // reload from disk
+config.save()       // write changes to tree back to disk
+```
+
+`FishyConfigurateFile` is the same without the class, if you'd rather work with nodes. Both take any Configurate loader, not just YAML.
+
+## Messages
+
+`FishyMessenger` sends MiniMessage strings to an audience, with an optional prefix. Placeholders are filled in by a `MessageParser`:
+
+```kotlin
+val messenger = FishyMessenger(Component.text("[MyPlugin] "))
+
+messenger.sendMessage(player, $$"Hi $player$!", PlaceholderParser($$"$player$" to player.username))
+```
+
+`MultiParser` runs several parsers in order. `FishyFileMessenger` reads its messages from a config file.
+
+Placeholder values are parsed as MiniMessage too, so escape anything a player typed before passing it in.
+
+## Building from source
+
+```bash
+./gradlew build
+```
+
+The jar ends up in `build/libs/`.
+
+## License
+
+GPL-3.0, the full text is in [LICENSE.md](LICENSE.md). Plugins that include FishyAPI have to be GPL-3.0 compatible too.

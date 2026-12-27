@@ -1,3 +1,15 @@
+/*
+ * FishyAPI
+ * Copyright (c) 2026.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * See the LICENSE file in the project root for details.
+ */
+
 package off.szymon.fishy.api.file
 
 import org.spongepowered.configurate.ConfigurationOptions
@@ -74,6 +86,9 @@ open class FishySerializedConfigurateFile<
      * If no serialized data exists in the file, a new instance of [T] is created
      * and immediately written back to disk to ensure the file stays consistent.
      *
+     * If the file is missing values that [T] has (e.g. options added in an update), their
+     * defaults are written to the file. A file that already has everything is left untouched.
+     *
      * @throws IOException If Configurate fails to deserialize the object
      *         or if the class cannot be instantiated.
      */
@@ -83,7 +98,11 @@ open class FishySerializedConfigurateFile<
             val hasStoredData = !root.virtual() && root.childrenMap().isNotEmpty()
 
             tree = if (hasStoredData) {
-                root.get(clazz) ?: clazz.getDeclaredConstructor().newInstance()
+                // get() copies the defaults of missing values into root (see shouldCopyDefaults)
+                val stored = root.copy()
+                val loaded = root.get(clazz) ?: clazz.getDeclaredConstructor().newInstance()
+                if (root != stored) loader.save(root)
+                loaded
             } else {
                 clazz.getDeclaredConstructor().newInstance().also {
                     root.set(clazz, it)
@@ -103,22 +122,6 @@ open class FishySerializedConfigurateFile<
      */
     override fun save() {
         root.set(clazz, tree)
-        super.save()
-    }
-
-    /**
-     * Persists the current [root] to disk as-is, without first re-serializing
-     * [tree] onto it.
-     *
-     * Useful when a caller has written directly to [root] via raw node paths
-     * (e.g. a section representing an arbitrary/unbounded set of keys that
-     * [T] cannot model as fixed fields) and needs that write to survive —
-     * [save] would otherwise overwrite it with [tree]'s untouched value for
-     * that same path.
-     *
-     * @throws org.spongepowered.configurate.ConfigurateException If saving fails.
-     */
-    fun saveRoot() {
         super.save()
     }
 

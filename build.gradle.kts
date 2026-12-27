@@ -96,6 +96,14 @@ publishing {
             from(components["java"])
             artifact(tasks.named("sourcesJar"))
             artifact(tasks.named("dokkaJavadocJar"))
+            pom {
+                licenses {
+                    license {
+                        name.set("GPL-3.0")
+                        url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                    }
+                }
+            }
         }
     }
     repositories {
